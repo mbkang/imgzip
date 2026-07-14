@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImgZip — 브라우저 이미지 압축기 & WebP 변환기</title>
+<meta name="description" content="서버 없이 브라우저에서 바로. JPG·PNG 이미지를 1초 만에 최대 90% 압축하고 WebP로 변환하세요. 무료·무제한·무광고.">
+<meta property="og:title" content="ImgZip — 무료 이미지 압축기">
+<meta property="og:description" content="브라우저에서 바로. JPG·PNG·WebP 일괄 압축. 서버 전송 없음.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗜️</text></svg>">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: oklch(68% 0.22 265);
+    --accent-dim: oklch(45% 0.18 265);
+    --accent-glow: oklch(68% 0.22 265 / 0.15);
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --green: #22c55e;
+    --red: #ef4444;
+    --orange: #f97316;
+    --radius: 12px;
+    --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid var(--accent-dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 64px 24px 40px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--muted) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin: 0 auto 12px;
+  }
+  .features {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .feat {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .feat::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+  /* Drop Zone */
+  .drop-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+  }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    padding: 56px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition);
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, var(--accent-glow), transparent);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+  .drop-zone:hover::before, .drop-zone.drag-over::before { opacity: 1; }
+  .drop-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 20px var(--accent-glow));
+  }
+  .drop-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .drop-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  .btn-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    z-index: 1;
+  }
+  .btn-upload:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .btn-upload:active { transform: translateY(0); }
+  #file-input { display: none; }
+
+  /* Options Bar */
+  .options-bar {
+    max-width: 800px;
+    margin: 0 auto 24px;
+    padding: 0 24px;
+    display: none;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .options-bar.visible { display: flex; }
+  .opt-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  label.opt-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 120px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--accent-glow);
+  }
+  .quality-val {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 32px;
+  }
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+  }
+  select:focus { border-color: var(--accent); }
+  .btn-compress-all {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-compress-all:hover { filter: brightness(1.15); }
+  .btn-dl-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-dl-all:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Cards */
+  .cards-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color var(--transition);
+    animation: slideIn 0.3s ease forwards;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card:hover { border-color: var(--accent-dim); }
+  .card-inner {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px;
+  }
+  .thumb-wrap {
+    position: relative;
+    width: 80px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface2);
+    flex-shrink: 0;
+  }
+  .thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .card-info { min-width: 0; }
+  .card-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 6px;
+  }
+  .size-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+  .sz-orig { color: var(--muted); }
+  .sz-arrow { color: var(--border); }
+  .sz-new { color: var(--green); font-weight: 600; }
+  .sz-save {
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.72rem;
+  }
+  .sz-save.good { background: oklch(40% 0.15 145 / 0.3); color: var(--green); }
+  .sz-save.ok { background: oklch(40% 0.15 50 / 0.3); color: var(--orange); }
+  .progress-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .btn-dl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-dl:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-dl.primary {
+    background: var(--accent-glow);
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+  .btn-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color var(--transition);
+  }
+  .btn-remove:hover { color: var(--red); }
+  .status-tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .status-tag.processing {
+    background: oklch(45% 0.18 265 / 0.2);
+    color: var(--accent);
+    animation: pulse 1s ease infinite;
+  }
+  .status-tag.done {
+    background: oklch(40% 0.15 145 / 0.2);
+    color: var(--green);
+  }
+  .status-tag.waiting {
+    background: var(--surface2);
+    color: var(--muted);
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Summary bar */
+  .summary-bar {
+    display: none;
+    max-width: 800px;
+    margin: 0 auto 16px;
+    padding: 0 24px;
+  }
+  .summary-bar.visible { display: block; }
+  .summary-inner {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .stat { text-align: center; }
+  .stat-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .card-inner { grid-template-columns: 60px 1fr; }
+    .card-actions { display: none; }
+    .hero h1 { font-size: 1.8rem; }
+    .features { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">🗜️</div>
+    ImgZip
+  </a>
+  <span class="badge">100% 브라우저 처리</span>
+</header>
+
+<section class="hero">
+  <h1>이미지를<br>순식간에 압축</h1>
+  <p>서버 전송 없음. 완전 무료. JPG·PNG·WebP·GIF를 드래그만 하면 최대 90% 용량 절감.</p>
+  <div class="features">
+    <span class="feat">서버 미전송</span>
+    <span class="feat">무제한 파일</span>
+    <span class="feat">WebP 변환</span>
+    <span class="feat">일괄 다운로드</span>
+  </div>
+</section>
+
+<div class="drop-wrap">
+  <div class="drop-zone" id="drop-zone">
+    <span class="drop-icon">🖼️</span>
+    <div class="drop-title">이미지를 여기에 끌어다 놓으세요</div>
+    <div class="drop-sub">JPG, PNG, WebP, GIF 지원 · 한 번에 여러 파일 가능</div>
+    <button class="btn-upload" onclick="document.getElementById('file-input').click()">
+      📁 파일 선택하기
+    </button>
+    <input type="file" id="file-input" accept="image/*" multiple>
+  </div>
+</div>
+
+<div class="options-bar" id="options-bar">
+  <div class="opt-group">
+    <label class="opt-label">품질</label>
+    <input type="range" id="quality-slider" min="10" max="100" value="80">
+    <span class="quality-val" id="quality-val">80%</span>
+  </div>
+  <div class="opt-group">
+    <label class="opt-label">출력 형식</label>
+    <select id="fmt-select">
+      <option value="original">원본 유지</option>
+      <option value="image/jpeg">JPEG</option>
+      <option value="image/png">PNG</option>
+      <option value="image/webp">WebP</option>
+    </select>
+  </div>
+  <div class="opt-group">
+    <label class="opt-label">최대 크기</label>
+    <select id="size-select">
+      <option value="0">제한 없음</option>
+      <option value="1920">1920px</option>
+      <option value="1280">1280px</option>
+      <option value="800">800px</option>
+    </select>
+  </div>
+  <button class="btn-compress-all" id="btn-compress-all" onclick="compressAll()">
+    ⚡ 전체 압축
+  </button>
+  <button class="btn-dl-all" onclick="downloadAll()">
+    ⬇ 전체 다운로드
+  </button>
+</div>
+
+<div class="summary-bar" id="summary-bar">
+  <div class="summary-inner">
+    <div class="stat">
+      <div class="stat-val" id="stat-count">0</div>
+      <div class="stat-label">파일</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-orig">—</div>
+      <div class="stat-label">원본 용량</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-new">—</div>
+      <div class="stat-label">압축 후</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-save" style="color: var(--green)">—</div>
+      <div class="stat-label">절감율</div>
+    </div>
+  </div>
+</div>
+
+<div class="cards-wrap" id="cards-wrap"></div>
+
+<footer>
+  <p>ImgZip — 모든 처리는 <strong>브라우저 내에서만</strong> 이루어집니다. 파일이 서버로 전송되지 않습니다.</p>
+  <p style="margin-top: 6px;">Made with ♥ · <a href="#">개인정보처리방침</a></p>
+</footer>
+
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const optionsBar = document.getElementById('options-bar');
+const summaryBar = document.getElementById('summary-bar');
+const cardsWrap = document.getElementById('cards-wrap');
+const qualitySlider = document.getElementById('quality-slider');
+const qualityVal = document.getElementById('quality-val');
+const fmtSelect = document.getElementById('fmt-select');
+const sizeSelect = document.getElementById('size-select');
+
+let files = [];
+let results = {};
+
+qualitySlider.addEventListener('input', () => {
+  qualityVal.textContent = qualitySlider.value + '%';
+});
+
+// Drop zone events
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  handleFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')));
+});
+fileInput.addEventListener('change', () => handleFiles([...fileInput.files]));
+
+function handleFiles(newFiles) {
+  if (!newFiles.length) return;
+  files.push(...newFiles);
+  optionsBar.classList.add('visible');
+  summaryBar.classList.add('visible');
+  newFiles.forEach(addCard);
+  updateSummary();
+  // auto-compress
+  newFiles.forEach(f => compressFile(f));
+}
+
+function addCard(file) {
+  const id = Date.now() + Math.random();
+  file._id = id;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + id;
+  const url = URL.createObjectURL(file);
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="thumb-wrap"><img src="${url}" alt=""></div>
+      <div class="card-info">
+        <div class="card-name">${file.name}</div>
+        <div class="size-row">
+          <span class="sz-orig">${fmt(file.size)}</span>
+          <span class="sz-arrow id="arrow-${id}" style="display:none">→</span>
+          <span class="sz-new" id="sz-new-${id}"></span>
+          <span class="sz-save" id="sz-save-${id}"></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-${id}"></div></div>
+      </div>
+      <div class="card-actions">
+        <span class="status-tag waiting" id="status-${id}">대기</span>
+        <a class="btn-dl primary" id="dl-${id}" style="display:none">⬇ 저장</a>
+        <button class="btn-remove" onclick="removeCard('${id}')">✕</button>
+      </div>
+    </div>`;
+  cardsWrap.appendChild(card);
+}
+
+async function compressFile(file) {
+  const id = file._id;
+  setStatus(id, 'processing', '압축 중');
+  animateProgress(id, 0, 60, 400);
+
+  const quality = parseInt(qualitySlider.value) / 100;
+  const fmt = fmtSelect.value;
+  const maxPx = parseInt(sizeSelect.value) || 0;
+
+  try {
+    const blob = await compress(file, quality, fmt === 'original' ? file.type : fmt, maxPx);
+    results[id] = { blob, orig: file.size, name: outName(file.name, fmt === 'original' ? file.type : fmt) };
+    animateProgress(id, 60, 100, 200);
+    setTimeout(() => updateCard(id, file.size, blob.size, results[id].name), 200);
+  } catch(e) {
+    setStatus(id, 'waiting', '실패');
+    console.error(e);
+  }
+}
+
+function compress(file, quality, mimeType, maxPx) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (maxPx && Math.max(width, height) > maxPx) {
+        const ratio = maxPx / Math.max(width, height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (mimeType === 'image/png') {
+        ctx.clearRect(0, 0, width, height);
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject('변환 실패'), mimeType, quality);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function updateCard(id, origSize, newSize, name) {
+  document.getElementById(`sz-new-${id}`).textContent = fmt(newSize);
+  const pct = Math.round((1 - newSize / origSize) * 100);
+  const saveEl = document.getElementById(`sz-save-${id}`);
+  saveEl.textContent = `-${pct}%`;
+  saveEl.className = 'sz-save ' + (pct >= 20 ? 'good' : 'ok');
+  const arrow = document.querySelector(`#card-${id} .sz-arrow`);
+  if (arrow) arrow.style.display = '';
+  setStatus(id, 'done', '완료');
+  const dlBtn = document.getElementById(`dl-${id}`);
+  dlBtn.style.display = 'flex';
+  const url = URL.createObjectURL(results[id].blob);
+  dlBtn.href = url;
+  dlBtn.download = name;
+  dlBtn.addEventListener('click', e => { e.preventDefault(); download(url, name); });
+  updateSummary();
+}
+
+function animateProgress(id, from, to, dur) {
+  const el = document.getElementById(`prog-${id}`);
+  if (!el) return;
+  const start = performance.now();
+  const step = t => {
+    const p = Math.min((t - start) / dur, 1);
+    el.style.width = (from + (to - from) * p) + '%';
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function setStatus(id, cls, label) {
+  const el = document.getElementById(`status-${id}`);
+  if (el) { el.className = `status-tag ${cls}`; el.textContent = label; }
+}
+
+function removeCard(id) {
+  document.getElementById(`card-${id}`)?.remove();
+  files = files.filter(f => f._id != id);
+  delete results[id];
+  if (!files.length) { optionsBar.classList.remove('visible'); summaryBar.classList.remove('visible'); }
+  updateSummary();
+}
+
+function compressAll() {
+  files.forEach(f => compressFile(f));
+}
+
+async function downloadAll() {
+  const ready = Object.values(results);
+  if (!ready.length) { alert('먼저 이미지를 압축해주세요.'); return; }
+  for (const r of ready) {
+    download(URL.createObjectURL(r.blob), r.name);
+    await new Promise(r => setTimeout(r, 80));
+  }
+}
+
+function download(url, name) {
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function outName(name, mimeType) {
+  const base = name.replace(/\.[^.]+$/, '');
+  const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+  const e = ext[mimeType] || 'jpg';
+  return `${base}_imgzip.${e}`;
+}
+
+function fmt(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
+}
+
+function updateSummary() {
+  const count = files.length;
+  const origTotal = files.reduce((s, f) => s + f.size, 0);
+  const newTotal = Object.values(results).reduce((s, r) => s + r.blob.size, 0);
+  document.getElementById('stat-count').textContent = count;
+  document.getElementById('stat-orig').textContent = fmt(origTotal);
+  if (Object.keys(results).length) {
+    document.getElementById('stat-new').textContent = fmt(newTotal);
+    const pct = Math.round((1 - newTotal / origTotal) * 100);
+    document.getElementById('stat-save').textContent = pct + '%';
+  }
+}
+</script>
+</body>
+</html>

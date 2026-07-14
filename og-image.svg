@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a0f"/>
+      <stop offset="100%" style="stop-color:#1a1a2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7c6ff7"/>
+      <stop offset="100%" style="stop-color:#5b8af5"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="orb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#7c6ff7;stop-opacity:0.2"/>
+      <stop offset="100%" style="stop-color:#7c6ff7;stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Ambient orb -->
+  <ellipse cx="600" cy="315" rx="400" ry="300" fill="url(#orb)"/>
+
+  <!-- Grid lines (subtle) -->
+  <g stroke="#2a2a3a" stroke-width="1" opacity="0.4">
+    <line x1="0" y1="105" x2="1200" y2="105"/>
+    <line x1="0" y1="210" x2="1200" y2="210"/>
+    <line x1="0" y1="315" x2="1200" y2="315"/>
+    <line x1="0" y1="420" x2="1200" y2="420"/>
+    <line x1="0" y1="525" x2="1200" y2="525"/>
+    <line x1="200" y1="0" x2="200" y2="630"/>
+    <line x1="400" y1="0" x2="400" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="800" y1="0" x2="800" y2="630"/>
+    <line x1="1000" y1="0" x2="1000" y2="630"/>
+  </g>
+
+  <!-- Logo box -->
+  <rect x="80" y="80" width="64" height="64" rx="16" fill="url(#accent)"/>
+  <text x="112" y="125" text-anchor="middle" font-size="36">🗜️</text>
+
+  <!-- Logo text -->
+  <text x="160" y="124" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="36" font-weight="800" letter-spacing="-1" fill="#e8e8f0">ImgZip</text>
+
+  <!-- Badge -->
+  <rect x="80" y="164" width="180" height="28" rx="14" fill="#7c6ff720" stroke="#7c6ff760" stroke-width="1"/>
+  <text x="170" y="183" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="13" font-weight="600" fill="#7c6ff7" letter-spacing="1">100% IN-BROWSER</text>
+
+  <!-- Main headline -->
+  <text x="80" y="295" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="72" font-weight="800" letter-spacing="-3" fill="#e8e8f0">Compress Images</text>
+  <text x="80" y="375" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="72" font-weight="800" letter-spacing="-3">
+    <tspan fill="url(#accent)">Up to 90%</tspan><tspan fill="#7070a0"> Smaller</tspan>
+  </text>
+
+  <!-- Sub text -->
+  <text x="80" y="432" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="26" fill="#7070a0">Free · Unlimited · No Upload Required · JPG · PNG · WebP</text>
+
+  <!-- Feature pills -->
+  <rect x="80" y="494" width="170" height="44" rx="22" fill="#1a1a24" stroke="#2a2a3a" stroke-width="1"/>
+  <text x="165" y="522" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="17" fill="#e8e8f0">✓ No Server</text>
+
+  <rect x="268" y="494" width="190" height="44" rx="22" fill="#1a1a24" stroke="#2a2a3a" stroke-width="1"/>
+  <text x="363" y="522" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="17" fill="#e8e8f0">✓ 8 Languages</text>
+
+  <rect x="476" y="494" width="200" height="44" rx="22" fill="#1a1a24" stroke="#2a2a3a" stroke-width="1"/>
+  <text x="576" y="522" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="17" fill="#e8e8f0">✓ WebP Convert</text>
+
+  <rect x="694" y="494" width="200" height="44" rx="22" fill="#1a1a24" stroke="#2a2a3a" stroke-width="1"/>
+  <text x="794" y="522" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="17" fill="#e8e8f0">✓ Bulk Download</text>
+
+  <!-- Right side mockup cards -->
+  <rect x="860" y="220" width="280" height="70" rx="12" fill="#111118" stroke="#2a2a3a" stroke-width="1"/>
+  <rect x="876" y="235" width="50" height="40" rx="6" fill="#1a1a24"/>
+  <text x="900" y="260" text-anchor="middle" font-size="20">🖼️</text>
+  <rect x="940" y="244" width="120" height="8" rx="4" fill="#2a2a3a"/>
+  <rect x="940" y="260" width="80" height="6" rx="3" fill="#1a1a24"/>
+  <rect x="1090" y="244" width="36" height="20" rx="10" fill="#22c55e20"/>
+  <text x="1108" y="258" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" fill="#22c55e" font-weight="700">-82%</text>
+
+  <rect x="860" y="305" width="280" height="70" rx="12" fill="#111118" stroke="#2a2a3a" stroke-width="1"/>
+  <rect x="876" y="320" width="50" height="40" rx="6" fill="#1a1a24"/>
+  <text x="900" y="345" text-anchor="middle" font-size="20">🖼️</text>
+  <rect x="940" y="329" width="100" height="8" rx="4" fill="#2a2a3a"/>
+  <rect x="940" y="345" width="70" height="6" rx="3" fill="#1a1a24"/>
+  <rect x="1090" y="329" width="36" height="20" rx="10" fill="#22c55e20"/>
+  <text x="1108" y="343" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" fill="#22c55e" font-weight="700">-74%</text>
+
+  <rect x="860" y="390" width="280" height="70" rx="12" fill="#111118" stroke="#7c6ff740" stroke-width="1"/>
+  <rect x="876" y="405" width="50" height="40" rx="6" fill="#1a1a24"/>
+  <text x="900" y="430" text-anchor="middle" font-size="20">🖼️</text>
+  <rect x="940" y="414" width="110" height="8" rx="4" fill="#2a2a3a"/>
+  <!-- progress -->
+  <rect x="940" y="430" width="110" height="4" rx="2" fill="#2a2a3a"/>
+  <rect x="940" y="430" width="70" height="4" rx="2" fill="url(#accent)"/>
+
+  <!-- URL watermark -->
+  <text x="1120" y="600" text-anchor="end" font-family="-apple-system,sans-serif" font-size="18" fill="#3a3a5a">imgzip.pages.dev</text>
+</svg>
